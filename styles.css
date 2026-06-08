@@ -230,7 +230,7 @@ h3 {
 .intro-grid p,
 .section-heading p,
 .contact-panel,
-.publication p,
+.apa-entries p,
 .timeline p,
 .focus-card p {
   color: var(--muted);
@@ -260,7 +260,6 @@ h3 {
 }
 
 .focus-card,
-.publication,
 .timeline article {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -308,35 +307,80 @@ h3 {
   color: rgba(255, 253, 248, 0.72);
 }
 
-.publication-list {
+.publication-groups {
   display: grid;
-  gap: 14px;
+  gap: 28px;
 }
 
-.publication {
-  display: grid;
-  grid-template-columns: 86px minmax(0, 1fr) 210px auto;
+.publication-group {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.publication-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 18px;
-  align-items: start;
-  padding: 22px;
+  padding: 22px 24px;
+  background: #f4ead4;
+  border-bottom: 1px solid var(--line);
 }
 
-.publication h3 {
+.publication-group-heading h3 {
   margin-bottom: 0;
+  font-size: 1.35rem;
 }
 
-.publication p {
+.publication-group-heading span {
+  color: var(--teal);
+  font-weight: 900;
+}
+
+.year-sections {
+  display: grid;
+  gap: 0;
+}
+
+.year-block {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 24px;
+  padding: 26px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.year-block:last-child {
+  border-bottom: 0;
+}
+
+.apa-entries {
+  display: grid;
+  gap: 18px;
+}
+
+.apa-entries p {
   margin-bottom: 0;
+  color: #3f4d55;
+}
+
+.apa-entries cite {
+  font-style: italic;
 }
 
 .pub-year {
   color: var(--coral);
+  margin: 0;
   font-weight: 900;
+  line-height: 1.2;
 }
 
-.publication a {
+.apa-entries a {
   color: var(--teal);
   font-weight: 900;
+  overflow-wrap: anywhere;
 }
 
 .education {
@@ -429,12 +473,12 @@ h3 {
   }
 
   .section-heading.split,
-  .publication,
+  .year-block,
   .timeline article {
     display: block;
   }
 
-  .publication > * + *,
+  .year-block > * + *,
   .timeline article > * + * {
     margin-top: 8px;
   }
@@ -467,6 +511,11 @@ h3 {
   }
 
   .footer {
+    flex-direction: column;
+  }
+
+  .publication-group-heading {
+    align-items: flex-start;
     flex-direction: column;
   }
 }
