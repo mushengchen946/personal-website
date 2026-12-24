@@ -740,3 +740,85 @@ a:focus-visible {
   .motion-pending, .motion-visible { opacity: 1; transform: none; animation: none !important; }
   .pointer-trail, .hero-network { display: none; }
 }
+
+.site-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  min-width: 0;
+}
+
+.header-controls .nav { width: auto; }
+
+.language-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  flex-shrink: 0;
+  height: 38px;
+  min-width: 128px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.language-switch a {
+  display: grid;
+  place-items: center;
+  padding-inline: 9px;
+  border-radius: 3px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.language-switch a:hover { color: var(--teal); background: #edf4f3; }
+.language-switch a[aria-current="page"] { color: white; background: var(--ink); }
+
+html[lang="en"] h1 { font-size: 4.8rem; }
+html[lang="en"] h1 span { font-size: 3rem; }
+html[lang="en"] .hero-lede { max-width: 660px; }
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  html[lang="en"] h1 { font-size: 4rem; }
+}
+
+@media (max-width: 900px) {
+  .site-header { align-items: center; }
+  .header-controls .nav { gap: 18px; }
+  html[lang="en"] h1 { font-size: 4rem; }
+  html[lang="en"] h1 span { font-size: 2.5rem; }
+}
+
+@media (max-width: 700px) {
+  .site-header { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; padding: 10px 20px; }
+  .brand > span:last-child { display: none; }
+  .header-controls { display: contents; }
+  .header-controls .nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 10px;
+    font-size: 0.875rem;
+  }
+  .language-switch { grid-column: 2; grid-row: 1; justify-self: end; }
+}
+
+@media (max-width: 560px) {
+  html[lang="en"] h1 { font-size: 2.5rem; }
+  html[lang="en"] h1 span { font-size: 2rem; }
+  html[lang="en"] .hero-actions .button { font-size: 0.875rem; }
+  .eyebrow { font-size: 0.75rem; }
+}

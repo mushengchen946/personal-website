@@ -28,6 +28,15 @@
 
   const navigation = [...document.querySelectorAll(".nav a")];
   const sections = navigation.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+  document.querySelectorAll(".language-switch a").forEach(link => {
+    const preserveSection = () => {
+      const active = navigation.find(item => item.hasAttribute("aria-current"));
+      link.hash = active ? active.hash : window.location.hash;
+    };
+    link.addEventListener("focus", preserveSection);
+    link.addEventListener("pointerenter", preserveSection);
+    link.addEventListener("click", preserveSection);
+  });
   if ("IntersectionObserver" in window) {
     const visible = new Set();
     const observer = new IntersectionObserver(entries => {
@@ -52,7 +61,7 @@
     let frame = 0;
     let width = 0;
     let height = 0;
-    const lifetime = 360;
+    const lifetime = 780;
 
     function resize() {
       width = window.innerWidth;
@@ -74,19 +83,38 @@
         const previous = points[i - 1];
         const current = points[i];
         const life = Math.max(0, 1 - (now - current.time) / lifetime);
-        context.beginPath();
-        context.moveTo(previous.x, previous.y);
-        context.lineTo(current.x, current.y);
+        const opacity = Math.pow(life, 0.7);
+        const start = i > 1 ? {
+          x: (points[i - 2].x + previous.x) / 2,
+          y: (points[i - 2].y + previous.y) / 2
+        } : previous;
+        const end = i === points.length - 1 ? current : {
+          x: (previous.x + current.x) / 2,
+          y: (previous.y + current.y) / 2
+        };
+
+        // Midpoint curves keep the three light layers aligned through sharp turns.
+        function trace(offset) {
+          context.beginPath();
+          context.moveTo(start.x + offset, start.y - offset);
+          context.quadraticCurveTo(previous.x + offset, previous.y - offset, end.x + offset, end.y - offset);
+        }
+
+        trace(7);
         context.lineWidth = 1 + life * 3.5;
-        context.strokeStyle = "rgba(8, 154, 161, " + life * 0.65 + ")";
-        context.shadowColor = "rgba(8, 154, 161, 0.4)";
-        context.shadowBlur = 7;
+        context.strokeStyle = "rgba(237, 82, 110, " + opacity * 0.9 + ")";
+        context.shadowColor = "rgba(237, 82, 110, 0.65)";
+        context.shadowBlur = 10;
         context.stroke();
-        context.beginPath();
-        context.moveTo(previous.x + 4, previous.y - 4);
-        context.lineTo(current.x + 4, current.y - 4);
-        context.lineWidth = Math.max(0.5, life * 1.5);
-        context.strokeStyle = "rgba(203, 75, 70, " + life * 0.55 + ")";
+
+        trace(0);
+        context.lineWidth = 2 + life * 6;
+        context.strokeStyle = "rgba(0, 155, 176, " + opacity * 0.95 + ")";
+        context.shadowColor = "rgba(0, 202, 224, 0.9)";
+        context.shadowBlur = 18;
+        context.stroke();
+        context.lineWidth = 0.8 + life * 1.4;
+        context.strokeStyle = "rgba(225, 255, 255, " + opacity * 0.98 + ")";
         context.shadowBlur = 0;
         context.stroke();
       }
@@ -99,7 +127,7 @@
       const last = points[points.length - 1];
       if (last && Math.hypot(last.x - event.clientX, last.y - event.clientY) < 2) return;
       points.push({ x: event.clientX, y: event.clientY, time: now });
-      if (points.length > 56) points.shift();
+      if (points.length > 96) points.shift();
       if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
     }
 
