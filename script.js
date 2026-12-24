@@ -61,7 +61,8 @@
     let frame = 0;
     let width = 0;
     let height = 0;
-    const lifetime = 780;
+    const lifetime = 210;
+    const maxLength = 84;
 
     function resize() {
       width = window.innerWidth;
@@ -75,15 +76,17 @@
 
     function draw(now) {
       frame = 0;
-      points = points.filter(point => now - point.time < lifetime);
+      const head = points[points.length - 1];
+      points = points.filter(point => now - point.time < lifetime && head.distance - point.distance < maxLength);
       context.clearRect(0, 0, width, height);
       context.lineCap = "round";
-      context.lineJoin = "round";
+      context.strokeStyle = "#0b9998";
       for (let i = 1; i < points.length; i += 1) {
         const previous = points[i - 1];
         const current = points[i];
-        const life = Math.max(0, 1 - (now - current.time) / lifetime);
-        const opacity = Math.pow(life, 0.7);
+        const life = 1 - Math.max(0, now - current.time) / lifetime;
+        const taper = 1 - (head.distance - current.distance) / maxLength;
+        const strength = life * taper;
         const start = i > 1 ? {
           x: (points[i - 2].x + previous.x) / 2,
           y: (points[i - 2].y + previous.y) / 2
@@ -93,29 +96,11 @@
           y: (previous.y + current.y) / 2
         };
 
-        // Midpoint curves keep the three light layers aligned through sharp turns.
-        function trace(offset) {
-          context.beginPath();
-          context.moveTo(start.x + offset, start.y - offset);
-          context.quadraticCurveTo(previous.x + offset, previous.y - offset, end.x + offset, end.y - offset);
-        }
-
-        trace(7);
-        context.lineWidth = 1 + life * 3.5;
-        context.strokeStyle = "rgba(237, 82, 110, " + opacity * 0.9 + ")";
-        context.shadowColor = "rgba(237, 82, 110, 0.65)";
-        context.shadowBlur = 10;
-        context.stroke();
-
-        trace(0);
-        context.lineWidth = 2 + life * 6;
-        context.strokeStyle = "rgba(0, 155, 176, " + opacity * 0.95 + ")";
-        context.shadowColor = "rgba(0, 202, 224, 0.9)";
-        context.shadowBlur = 18;
-        context.stroke();
-        context.lineWidth = 0.8 + life * 1.4;
-        context.strokeStyle = "rgba(225, 255, 255, " + opacity * 0.98 + ")";
-        context.shadowBlur = 0;
+        context.beginPath();
+        context.moveTo(start.x, start.y);
+        context.quadraticCurveTo(previous.x, previous.y, end.x, end.y);
+        context.lineWidth = 0.4 + 1.8 * strength;
+        context.globalAlpha = 0.68 * strength;
         context.stroke();
       }
       if (points.length) frame = requestAnimationFrame(draw);
@@ -123,11 +108,31 @@
 
     function move(event) {
       if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+      if (event.buttons || event.target.closest?.("a, button, p, #publications, .site-header")) {
+        if (points.length) clear();
+        return;
+      }
       const now = performance.now();
       const last = points[points.length - 1];
-      if (last && Math.hypot(last.x - event.clientX, last.y - event.clientY) < 2) return;
-      points.push({ x: event.clientX, y: event.clientY, time: now });
-      if (points.length > 96) points.shift();
+      const x = event.clientX;
+      const y = event.clientY;
+      const gap = last ? Math.hypot(x - last.x, y - last.y) : 0;
+      if (!last || now - last.time > 90 || gap > 150) {
+        points = [{ x, y, time: now, distance: 0 }];
+      } else {
+        if (gap < 2) return;
+        // Short segments preserve the taper even during a quick sweep.
+        const steps = Math.ceil(gap / 5);
+        for (let i = 1; i <= steps; i += 1) {
+          const t = i / steps;
+          points.push({
+            x: last.x + (x - last.x) * t,
+            y: last.y + (y - last.y) * t,
+            time: last.time + (now - last.time) * t,
+            distance: last.distance + gap * t
+          });
+        }
+      }
       if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
     }
 
@@ -144,6 +149,8 @@
 
     resize();
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", clear);
+    window.addEventListener("scroll", clear, { passive: true });
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("blur", clear);
     document.addEventListener("pointerout", leave);
@@ -151,6 +158,8 @@
     return () => {
       clear();
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", clear);
+      window.removeEventListener("scroll", clear);
       window.removeEventListener("resize", resize);
       window.removeEventListener("blur", clear);
       document.removeEventListener("pointerout", leave);
