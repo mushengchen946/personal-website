@@ -822,3 +822,7 @@ html[lang="en"] .hero-lede { max-width: 660px; }
   html[lang="en"] .hero-actions .button { font-size: 0.875rem; }
   .eyebrow { font-size: 0.75rem; }
 }
+
+@media (max-width: 360px) {
+  html[lang="en"] h1 { font-size: 2rem; }
+}

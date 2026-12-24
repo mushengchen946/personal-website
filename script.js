@@ -31,7 +31,7 @@
   document.querySelectorAll(".language-switch a").forEach(link => {
     const preserveSection = () => {
       const active = navigation.find(item => item.hasAttribute("aria-current"));
-      link.hash = active ? active.hash : window.location.hash;
+      link.hash = window.location.hash || (active ? active.hash : "");
     };
     link.addEventListener("focus", preserveSection);
     link.addEventListener("pointerenter", preserveSection);
